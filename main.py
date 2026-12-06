@@ -8,7 +8,7 @@ from src.enrich_cohorts import run_enrich_cohorts
 from src.ingest import run_ingest
 from src.load_mysql import run_load_mysql
 from src.report import run_report
-from src.scaffold_pbip import run_scaffold_pbip
+from src.scaffold_pbip import scaffold
 
 
 def parse_args() -> argparse.Namespace:
@@ -81,9 +81,9 @@ def main() -> int:
 
     if not args.skip_pbip:
         print("\n=== 5. Scaffolding Power BI (.pbip) Project ===")
-        pbip_res = run_scaffold_pbip()
+        pbip_res = scaffold()
         print(f"PBIP file: {pbip_res.pbip_file}")
-        print(f"Pages:     {', '.join(pbip_res.pages_created)}")
+        print(f"Tables:    {pbip_res.tables_created}")
 
     print("\nPipeline finished.")
     return 0
