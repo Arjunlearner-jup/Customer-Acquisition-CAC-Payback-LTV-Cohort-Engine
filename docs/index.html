@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Customer Acquisition, CAC Payback and LTV Cohort Engine project documentation.">
+  <title>Customer Acquisition | CAC &amp; LTV Cohort Engine</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --panel: rgba(12, 17, 27, .88);
+      --muted: #aab5c5;
+      --accent: #70e1d1;
+      --line: rgba(255,255,255,.13);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 48px 20px;
+      color: #eef3f8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(120deg, rgba(7, 12, 22, .62), rgba(7, 12, 22, .35)),
+        url("assets/background.png") center 28% / cover fixed no-repeat;
+    }
+    .page { width: min(100%, 980px); margin: 0 auto; }
+    .topline {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; margin: 0 4px 18px; color: #f3f6fa;
+      font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    }
+    .topline span:last-child { color: var(--accent); }
+    .readme {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: clamp(24px, 5vw, 58px);
+      box-shadow: 0 24px 80px rgba(0,0,0,.42);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .readme h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.12; letter-spacing: -.04em; margin: 0 0 22px; }
+    .readme h2 { margin: 42px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 23px; }
+    .readme h3 { margin-top: 30px; font-size: 18px; }
+    .readme p, .readme li { color: #d3dce7; line-height: 1.8; font-size: 15px; }
+    .readme strong { color: #fff; }
+    .readme a { color: var(--accent); text-decoration: none; }
+    .readme a:hover { text-decoration: underline; }
+    .readme ul, .readme ol { padding-left: 24px; }
+    .readme li { padding-left: 4px; margin: 5px 0; }
+    .readme code {
+      color: #9af0df; background: rgba(112,225,209,.10);
+      border: 1px solid rgba(112,225,209,.14);
+      border-radius: 5px; padding: 2px 6px; font-size: .9em;
+    }
+    .readme pre {
+      overflow-x: auto; padding: 20px; border-radius: 12px;
+      background: rgba(2, 6, 14, .78); border: 1px solid var(--line);
+      line-height: 1.65;
+    }
+    .readme pre code { padding: 0; border: 0; background: transparent; color: #d5e6f4; }
+    .readme table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; margin: 20px 0; }
+    .readme th, .readme td { padding: 11px 13px; border: 1px solid var(--line); text-align: left; min-width: 120px; }
+    .readme th { background: rgba(112,225,209,.12); color: #fff; }
+    .readme td { color: #d3dce7; }
+    .readme blockquote { margin: 20px 0; padding: 4px 18px; border-left: 3px solid var(--accent); color: var(--muted); }
+    footer { text-align: center; padding: 22px 10px 0; color: rgba(255,255,255,.75); font-size: 12px; }
+    @media (max-width: 600px) {
+      body { padding: 22px 12px; background-attachment: scroll; }
+      .topline { font-size: 10px; letter-spacing: .1em; }
+      .readme { border-radius: 16px; }
+      .readme p, .readme li { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topline">
+      <span>Project documentation</span>
+      <span>Data • Analytics • Intelligence</span>
+    </div>
+    <article class="readme">
+      <h1>Customer Acquisition, CAC Payback &amp; LTV Cohort Engine</h1>
+<p>An end-to-end retail cohort analytics engine that ingests historical transaction data, calculates customer acquisition cohorts, estimates CAC payback, builds LTV curves, loads a MySQL star schema, produces an executive PDF, and scaffolds a Power BI Project (<code>.pbip</code>) report.</p>
+<h2>What It Does</h2>
+<p>The pipeline performs five main stages:</p>
+<ol>
+<li><strong>Ingest</strong> raw retail CSV files and quarantine invalid rows.</li>
+<li><strong>Enrich</strong> customers, cohorts, acquisition channels, CAC, payback, retention, and LTV metrics.</li>
+<li><strong>Load</strong> dimensions, facts, quarantine records, and run audit data into MySQL.</li>
+<li><strong>Report</strong> executive metrics in a PDF document.</li>
+<li><strong>Scaffold</strong> a Power BI semantic model and report project.</li>
+</ol>
+<p>The standard snapshot date is <strong>December 10, 2011</strong>, and the model assumes a <strong>42% gross margin</strong>.</p>
+<h2>Project Structure</h2>
+<pre><code class="language-text">.
+|-- main.py
+|-- config.py
+|-- schema.sql
+|-- README.md
+|-- data/
+|   |-- online_retail_II_2009_2010.csv
+|   |-- online_retail_II_2010_2011.csv
+|   `-- quarantine_rows.csv
+|-- src/
+|   |-- ingest.py
+|   |-- enrich_cohorts.py
+|   |-- load_mysql.py
+|   |-- report.py
+|   `-- scaffold_pbip.py
+|-- outputs/
+|   `-- cohort_cac_ltv_pack.pdf
+`-- pbip/
+    |-- cohort_cac_ltv_engine.pbip
+    |-- cohort_cac_ltv_engine.Report/
+    `-- cohort_cac_ltv_engine.SemanticModel/
+</code></pre>
+<h2>Requirements</h2>
+<ul>
+<li>Python 3.10 or newer</li>
+<li>MySQL 8.x or compatible server</li>
+<li>Power BI Desktop for opening and refreshing the generated <code>.pbip</code> project</li>
+<li>Python packages:<ul>
+<li><code>pandas</code></li>
+<li><code>numpy</code></li>
+<li><code>sqlalchemy</code></li>
+<li><code>pymysql</code></li>
+<li><code>fpdf</code></li>
+</ul>
+</li>
+</ul>
+<p>Install the Python dependencies with:</p>
+<pre><code class="language-powershell">py -m pip install pandas numpy sqlalchemy pymysql fpdf
+</code></pre>
+<h2>Configuration</h2>
+<p>Project paths and execution settings are in <a href="config.py">config.py</a>.</p>
+<p>The MySQL connection defaults are:</p>
+<pre><code class="language-text">Host: localhost
+Port: 3306
+User: root
+Database: cohort_cac_ltv_engine
+</code></pre>
+<p>Override the database settings with environment variables:</p>
+<pre><code class="language-powershell">$env:MYSQL_HOST = &quot;localhost&quot;
+$env:MYSQL_PORT = &quot;3306&quot;
+$env:MYSQL_USER = &quot;root&quot;
+$env:MYSQL_PASSWORD = &quot;your-password&quot;
+$env:MYSQL_DATABASE = &quot;cohort_cac_ltv_engine&quot;
+</code></pre>
+<p>The default password in <code>config.py</code> should be changed to a secret supplied through an environment variable rather than committed to source control.</p>
+<h2>Input Data</h2>
+<p>The pipeline reads two raw retail datasets:</p>
+<ul>
+<li><code>data/online_retail_II_2009_2010.csv</code></li>
+<li><code>data/online_retail_II_2010_2011.csv</code></li>
+</ul>
+<p>Expected source columns:</p>
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>Invoice</code> / <code>InvoiceNo</code></td>
+  <td>Invoice identifier</td>
+</tr>
+<tr>
+  <td><code>StockCode</code></td>
+  <td>Product or stock code</td>
+</tr>
+<tr>
+  <td><code>Description</code></td>
+  <td>Product description</td>
+</tr>
+<tr>
+  <td><code>Quantity</code></td>
+  <td>Purchased quantity</td>
+</tr>
+<tr>
+  <td><code>InvoiceDate</code></td>
+  <td>Invoice timestamp</td>
+</tr>
+<tr>
+  <td><code>Price</code> / <code>UnitPrice</code></td>
+  <td>Unit price</td>
+</tr>
+<tr>
+  <td><code>Customer ID</code> / <code>CustomerID</code></td>
+  <td>Customer identifier</td>
+</tr>
+<tr>
+  <td><code>Country</code></td>
+  <td>Customer country</td>
+</tr>
+</tbody>
+</table>
+<p>Invalid rows are written to <code>data/quarantine_rows.csv</code>. Quarantine reasons include missing or invalid invoices and dates, cancelled invoices, non-positive quantities or prices, and missing customer IDs.</p>
+<h2>Running the Pipeline</h2>
+<p>Run all stages from the project directory:</p>
+<pre><code class="language-powershell">py main.py
+</code></pre>
+<p>The pipeline automatically creates required directories and uses these stages:</p>
+<pre><code class="language-text">1. Ingest raw retail data
+2. Enrich cohort, acquisition, CAC, payback, and LTV data
+3. Load the MySQL star schema
+4. Generate the executive PDF
+5. Scaffold the Power BI project
+</code></pre>
+<h3>Command-Line Options</h3>
+<pre><code class="language-powershell">py main.py --init-schema
+py main.py --skip-mysql
+py main.py --skip-report
+py main.py --skip-pbip
+</code></pre>
+<table>
+<thead>
+<tr>
+  <th>Option</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>--init-schema</code></td>
+  <td>Recreate and reinitialize the MySQL schema before loading</td>
+</tr>
+<tr>
+  <td><code>--skip-mysql</code></td>
+  <td>Skip MySQL loading</td>
+</tr>
+<tr>
+  <td><code>--skip-report</code></td>
+  <td>Skip PDF generation</td>
+</tr>
+<tr>
+  <td><code>--skip-pbip</code></td>
+  <td>Skip Power BI project scaffolding</td>
+</tr>
+</tbody>
+</table>
+<p>You can also run individual modules:</p>
+<pre><code class="language-powershell">py src/ingest.py
+py src/enrich_cohorts.py
+py src/load_mysql.py
+py src/report.py
+py src/scaffold_pbip.py
+</code></pre>
+<h2>Data Model</h2>
+<h3>Dimensions</h3>
+<ul>
+<li><code>dim_date</code></li>
+<li><code>dim_channel</code></li>
+<li><code>dim_customer</code></li>
+</ul>
+<h3>Fact Tables</h3>
+<ul>
+<li><code>fact_cohort_metrics</code> - monthly cohort size, activity, retention, and cumulative metrics</li>
+<li><code>fact_cac_payback</code> - acquired customers, marketing spend, CAC, payback, and LTV:CAC</li>
+<li><code>fact_ltv_curves</code> - customer retention and economic curves at 0, 1, 3, 6, and 12-month horizons</li>
+</ul>
+<h3>Supporting Tables</h3>
+<ul>
+<li><code>quarantine_rows</code></li>
+<li><code>pipeline_run_log</code></li>
+</ul>
+<h3>Analytical Views</h3>
+<ul>
+<li><code>vw_cac_payback_summary</code></li>
+<li><code>vw_cohort_retention_ltv</code></li>
+<li><code>vw_channel_unit_economics</code></li>
+</ul>
+<p>The complete MySQL schema and analytical views are defined in <a href="schema.sql">schema.sql</a>.</p>
+<h2>Modeling Rules</h2>
+<ul>
+<li>Customers are assigned to acquisition channels deterministically using configured acquisition shares.</li>
+<li>Cohort month is the customer's first valid purchase month.</li>
+<li>Gross profit is calculated as <strong>42% of revenue</strong>.</li>
+<li>Retention is the proportion of each cohort active in a period.</li>
+<li>Payback is estimated from cumulative cohort gross profit versus marketing spend.</li>
+<li>Configured target payback is <strong>6 months</strong>.</li>
+<li>LTV:CAC thresholds and healthy ratios are managed in <a href="config.py">config.py</a>.</li>
+</ul>
+<h2>Outputs</h2>
+<h3>Executive PDF</h3>
+<p>The generated report is written to:</p>
+<pre><code class="language-text">outputs/cohort_cac_ltv_pack.pdf
+</code></pre>
+<p>It contains acquisition KPIs, channel CAC and payback metrics, quarantine totals, and LTV horizon milestones.</p>
+<h3>MySQL</h3>
+<p>Loading recreates the fact and dimension rows for the current run and records:</p>
+<ul>
+<li>raw row count</li>
+<li>clean row count</li>
+<li>quarantined row count</li>
+<li>cohort count</li>
+<li>run start and completion times</li>
+<li>status</li>
+</ul>
+<p>The database loader truncates the transaction tables during each run. Re-run the pipeline to refresh the data model.</p>
+<h3>Power BI</h3>
+<p>The scaffolded project is located in <code>pbip/</code>:</p>
+<pre><code class="language-text">pbip/cohort_cac_ltv_engine.pbip
+</code></pre>
+<p>Open the <code>.pbip</code> file in Power BI Desktop. The semantic model uses MySQL parameters for:</p>
+<ul>
+<li><code>MySQLServer</code></li>
+<li><code>MySQLDatabase</code></li>
+</ul>
+<p>The generated report includes:</p>
+<ol>
+<li>Executive Acquisition &amp; CAC Overview</li>
+<li>Cohort Retention &amp; Payback Matrix</li>
+<li>Channel LTV Curves &amp; Unit Economics</li>
+</ol>
+
+    </article>
+    <footer>Customer Acquisition · CAC Payback · LTV Cohort Engine</footer>
+  </main>
+</body>
+</html>
